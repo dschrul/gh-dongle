@@ -17,11 +17,28 @@ unobtainable.
 That's it — no soldering, no programmer. A new dongle flashes over USB.
 
 ## Install
-1. Download the latest firmware from the **[Releases](../../releases)** page.
-2. Install **[nRF Connect for Desktop](https://www.nordicsemi.com/Products/Development-tools/nrf-connect-for-desktop)** and open its **Programmer** app.
-3. Plug in the dongle and press its small **RESET** button — it shows up in the Programmer.
-4. Select the firmware file and click **Write**.
+1. Download **`gh-dongle-dfu.zip`** from the latest **[Release](../../releases)** (don't unzip it).
+2. Install Nordic's command-line tool **[nrfutil](https://www.nordicsemi.com/Products/Development-tools/nRF-Util)**,
+   then add the DFU command once:
+   ```sh
+   nrfutil install nrf5sdk-tools
+   ```
+3. Plug in the dongle and press its small **RESET** button (the one on the side). The red LED
+   starts pulsing slowly — the dongle is now in bootloader mode and appears as a serial port:
+   - **Windows:** `COM3`, `COM4`, … (see Device Manager → Ports)
+   - **macOS:** `/dev/cu.usbmodem…` (run `ls /dev/cu.usbmodem*`)
+   - **Linux:** `/dev/ttyACM0` (run `ls /dev/ttyACM*`)
+4. Flash it, using your port:
+   ```sh
+   nrfutil nrf5sdk-tools dfu usb-serial -pkg gh-dongle-dfu.zip -p <port>
+   ```
+   It finishes with `Device programmed.`
 5. Plug the dongle into your PC or console, power on the guitar — you're playing.
+
+> **Why not nRF Connect Programmer?** Programmer (tested with v4.8.1) can't flash this
+> firmware: for an application-only image it builds a DFU init packet without the
+> firmware-type field, and the dongle's bootloader rejects it with `InitCommandInvalid`.
+> It also won't write `.zip` packages to the dongle. Use nrfutil as above.
 
 ## Works on
 - ✅ **PC** — Clone Hero
